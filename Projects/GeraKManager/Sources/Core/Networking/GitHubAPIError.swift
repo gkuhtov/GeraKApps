@@ -7,6 +7,7 @@ enum GitHubAPIError: LocalizedError {
     case forbidden(String)
     case notFound
     case rateLimited
+    case unsupportedFile
     case server(String)
     case decoding(String)
 
@@ -24,6 +25,8 @@ enum GitHubAPIError: LocalizedError {
             return "Ресурс не найден или недоступен этому аккаунту."
         case .rateLimited:
             return "Превышен лимит запросов GitHub. Попробуйте позже."
+        case .unsupportedFile:
+            return "Файл не является доступным UTF-8 текстом или превышает лимит GitHub Contents API."
         case .server(let message):
             return message
         case .decoding(let message):

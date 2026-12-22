@@ -34,8 +34,8 @@ struct RepositoryDetailView: View {
                                 Label(item.name, systemImage: "folder")
                                     .foregroundStyle(.primary)
                             }
-                        } else if let url = item.htmlURL {
-                            Link(destination: url) {
+                        } else {
+                            NavigationLink(value: item) {
                                 HStack(spacing: 12) {
                                     Image(systemName: "doc.text")
                                         .foregroundStyle(.secondary)
@@ -50,8 +50,6 @@ struct RepositoryDetailView: View {
                                     }
                                 }
                             }
-                        } else {
-                            Label(item.name, systemImage: "doc")
                         }
                     }
                 }
@@ -70,6 +68,9 @@ struct RepositoryDetailView: View {
         }
         .navigationTitle(model.currentPath.isEmpty ? repository.name : (model.currentPath as NSString).lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(for: GitHubContentItem.self) { item in
+            FilePreviewView(repository: repository, item: item)
+        }
         .refreshable {
             await model.refreshContents()
         }

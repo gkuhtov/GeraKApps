@@ -29,6 +29,28 @@ struct GitHubAPIClient {
         repository: GitHubRepository,
         path: String = ""
     ) async throws -> [GitHubContentItem] {
+        let endpoint = contentsEndpoint(repository: repository, path: path)
+        return try await get(
+            endpoint,
+            query: [URLQueryItem(name: "ref", value: repository.defaultBranch)]
+        )
+    }
+
+    func fetchTextFile(
+        repository: GitHubRepository,
+        path: String
+    ) async throws -> String {
+        let payload: GitHubFilePayload = try await get(
+            contentsEndpoint(repository: repository, path: path),
+            query: [URLQueryItem(name: "ref", value: repository.defaultBranch)]
+        )
+        return try payload.decodedText()
+    }
+
+    private func contentsEndpoint(
+        repository: GitHubRepository,
+        path: String
+    ) -> String {
         let encodedPath = path
             .split(separator: "/")
             .map {
@@ -38,13 +60,8 @@ struct GitHubAPIClient {
             }
             .joined(separator: "/")
 
-        let endpoint = "/repos/\(repository.owner)/\(repository.name)/contents"
+        return "/repos/\(repository.owner)/\(repository.name)/contents"
             + (encodedPath.isEmpty ? "" : "/\(encodedPath)")
-
-        return try await get(
-            endpoint,
-            query: [URLQueryItem(name: "ref", value: repository.defaultBranch)]
-        )
     }
 
     private func get<T: Decodable>(

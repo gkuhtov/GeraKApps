@@ -90,6 +90,19 @@ final class AppModel: ObservableObject {
         await loadContents()
     }
 
+    func loadTextFile(_ item: GitHubContentItem, repository: GitHubRepository) async -> String? {
+        guard let api else { return nil }
+        isLoading = true
+        defer { isLoading = false }
+
+        do {
+            return try await api.fetchTextFile(repository: repository, path: item.path)
+        } catch {
+            errorMessage = error.localizedDescription
+            return nil
+        }
+    }
+
     private func loadContents() async {
         guard let api, let repository = selectedRepository else { return }
         isLoading = true
