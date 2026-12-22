@@ -22,9 +22,12 @@
 | Проект | Описание | Состояние |
 |---|---|---|
 | [GeraKLab](Projects/GeraKLab/README.md) | Лаборатория интерактивных экспериментов для iPhone | Существующий проект |
-| [Spectra](Projects/Spectra/README.md) | Основа нового iOS-приложения для обнаружения и изучения устройств умного дома | В разработке |
+| [Spectra](Projects/Spectra/README.md) | Основа iOS-приложения для обнаружения и изучения устройств умного дома | В разработке |
+| [GeraKManager](Projects/GeraKManager/README.md) | Нативный iOS-клиент для GitHub и управления GeraKStore | Начальная версия |
 
 Каждое приложение находится в собственной папке `Projects/<Имя>`, имеет свой `project.yml`, исходный код, ресурсы, конфигурацию и отдельный workflow сборки.
+
+Настольная версия GeraKManager на Python продолжает жить в отдельном репозитории [gkuhtov/GeraKManager](https://github.com/gkuhtov/GeraKManager). iOS-клиент не заменяет и не переписывает её.
 
 ## 🧱 Структура
 
@@ -32,40 +35,28 @@
 GeraKApps/
 ├── Projects/
 │   ├── GeraKLab/
-│   │   ├── App/
-│   │   ├── Core/
-│   │   ├── Models/
-│   │   ├── Resources/
-│   │   ├── Services/
-│   │   ├── Views/
-│   │   └── project.yml
-│   └── Spectra/
+│   ├── Spectra/
+│   └── GeraKManager/
 │       ├── Sources/
 │       │   ├── App/
 │       │   ├── Core/
-│       │   ├── Domain/
-│       │   ├── Data/
-│       │   ├── Services/
+│       │   ├── Features/
 │       │   └── Presentation/
-│       ├── Resources/
-│       ├── Configs/
-│       ├── Tests/
-│       └── project.yml
-├── .github/workflows/
-│   ├── build-geraklab.yml
-│   ├── build-spectra.yml
-│   └── validate-repository.yml
-├── .gitignore
-└── README.md
+│       ├── project.yml
+│       └── README.md
+└── .github/workflows/
+    ├── build-geraklab.yml
+    ├── build-spectra.yml
+    └── build-gerakmanager.yml
 ```
 
 ## 🛠️ Технологии и соглашения
 
 - Swift, SwiftUI, XcodeGen и GitHub Actions.
 - Текст документации и пользовательского интерфейса — на русском языке.
-- Bundle ID приложений использует префикс `com.gerak`: например, `com.gerak.geraklab` и `com.gerak.spectra`.
+- Bundle ID приложений использует префикс `com.gerak`.
 - Конфигурации, ресурсы и секреты одного приложения не должны случайно попадать в другое.
-- Каждое приложение собирается отдельно; общие workflow не должны ломать независимую сборку проектов.
+- Каждое приложение собирается отдельно; workflow одного проекта не должен ломать сборку остальных.
 
 ## 🧰 Локальная сборка
 
@@ -75,19 +66,15 @@ GeraKApps/
 brew install xcodegen
 ```
 
-Затем выберите приложение и перейдите в его каталог. Например, для Spectra:
+Затем выберите приложение и перейдите в его каталог. Например:
 
 ```bash
-cd Projects/Spectra
+cd Projects/GeraKManager
 xcodegen generate
-xcodebuild -project Spectra.xcodeproj -scheme Spectra -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project GeraKManager.xcodeproj -scheme GeraKManager -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
 Сборки в GitHub Actions запускаются отдельно для каждого проекта. Готовые артефакты публикуются в разделе Actions соответствующего workflow.
-
-## ⚠️ Ограничения обнаружения устройств
-
-iOS ограничивает сетевое обнаружение и работу приложений в фоне. Реально доступные устройства зависят от локальной сети, протокола, разрешений и реализации самого устройства. Spectra не обещает обнаружить абсолютно все устройства и не обходит сетевую изоляцию или механизмы безопасности.
 
 ---
 

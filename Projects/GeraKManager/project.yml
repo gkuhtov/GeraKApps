@@ -1,0 +1,27 @@
+name: GeraKManager
+options:
+  bundleIdPrefix: com.gerak
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "16.0"
+targets:
+  GeraKManager:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_NAME: GeraKManager
+        PRODUCT_BUNDLE_IDENTIFIER: com.gerak.gerakmanager
+        SWIFT_VERSION: "5.9"
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: "NO"
+    info:
+      properties:
+        CFBundleDisplayName: GeraKManager
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}

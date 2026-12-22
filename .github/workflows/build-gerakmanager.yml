@@ -1,0 +1,54 @@
+name: Сборка GeraKManager iOS
+
+on:
+  push:
+    paths:
+      - "Projects/GeraKManager/**"
+      - ".github/workflows/build-gerakmanager.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Получение исходников
+        uses: actions/checkout@v4
+
+      - name: Установка XcodeGen
+        run: brew install xcodegen
+
+      - name: Генерация проекта Xcode
+        working-directory: Projects/GeraKManager
+        run: xcodegen generate
+
+      - name: Сборка приложения
+        working-directory: Projects/GeraKManager
+        run: |
+          xcodebuild -project GeraKManager.xcodeproj \
+            -scheme GeraKManager \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Упаковка IPA
+        working-directory: Projects/GeraKManager
+        run: |
+          mkdir -p Payload
+          APP_PATH=$(find build -name "GeraKManager.app" -type d | head -n 1)
+          test -n "$APP_PATH"
+          cp -R "$APP_PATH" Payload/
+          zip -qr GeraKManager.ipa Payload/
+
+      - name: Публикация артефакта
+        uses: actions/upload-artifact@v4
+        with:
+          name: GeraKManager-iOS-IPA
+          path: Projects/GeraKManager/GeraKManager.ipa
+          if-no-files-found: error
